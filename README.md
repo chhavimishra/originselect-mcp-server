@@ -149,6 +149,31 @@ List all 17 supported product categories.
 
 List all supported countries of origin (currently Canada and USA).
 
+### First-party intelligence tools
+
+Proprietary OriginSelect traffic/revenue evidence — requires `INTELLIGENCE_API_KEY`
+(see Environment Variables). Every response is bounded, includes date-window and
+freshness context, and labels attribution as `deterministic`/`aggregate`/`inferred`
+so you know how much to trust each number. These tools answer "what's going on
+with our own site," not public-web research (SERPs, competitors) — do that
+separately with your own search/browse tools.
+
+| Tool | Purpose |
+|---|---|
+| `get_daily_priorities` | Top ranked opportunities with evidence and reason codes |
+| `get_page_performance` | Cross-channel performance for one URL |
+| `get_query_performance` | One query's performance across engines and pages |
+| `get_page_queries` | Queries driving traffic to one page |
+| `get_query_pages` | Pages ranking for one query |
+| `get_ranking_changes` | Gains/losses in a page's queries over time |
+| `get_ctr_opportunities` | Low-CTR-for-position pages/queries |
+| `get_cannibalization` | Queries with overlapping page visibility |
+| `get_channel_performance` | Google/Bing/Pinterest/AI breakdown for one page |
+| `get_affiliate_performance` | Affiliate clicks/revenue/commission by program+market |
+| `get_ai_referral_performance` | AI-engine referral behavior for one page |
+| `get_change_history` | Logged build/content changes for one page |
+| `get_data_freshness` | Connector status for every intelligence source |
+
 ## Architecture
 
 ```
@@ -158,7 +183,7 @@ AI Agent (Claude, GPT, Cursor)
     ▼
 ┌─────────────────────────┐
 │  MCP Server (this pkg)  │
-│  6 tools                │
+│  19 tools               │
 └───────────┬─────────────┘
             │  HTTPS
             ▼
@@ -173,6 +198,7 @@ AI Agent (Claude, GPT, Cursor)
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `API_BASE_URL` | `https://api.originselect.com` | Discovery API base URL |
+| `INTELLIGENCE_API_KEY` | _(none)_ | Required only for the intelligence tools listed above; product search works without it |
 
 ## Supported Values
 

@@ -5,6 +5,13 @@
 
 const API_BASE = process.env.API_BASE_URL || 'https://api.originselect.com';
 
+// Intelligence endpoints carry proprietary traffic/revenue evidence (unlike
+// the public product-search API above) and require this key server-side —
+// see originselect-backend/intelligence/config/gatewayAuth.js. Without it,
+// every intelligence_* tool call returns a clear "not configured" error
+// rather than silently failing.
+const INTELLIGENCE_API_KEY = process.env.INTELLIGENCE_API_KEY || null;
+
 /**
  * Call POST /api/ai/discover with structured intent bypass.
  * Passes structuredIntent directly — the backend skips the LLM intent parser.
@@ -99,6 +106,53 @@ export async function refineSearch(params) {
 
   return response.json();
 }
+
+/**
+ * Shared GET helper for every /api/intelligence/* endpoint. Strips
+ * undefined query params, sends the gateway API key, and never throws a
+ * raw fetch/network error string that might echo request details — tool
+ * handlers turn this into a compact { error } payload.
+ */
+async function intelligenceGet(path, params = {}) {
+  if (!INTELLIGENCE_API_KEY) {
+    throw new Error('INTELLIGENCE_API_KEY is not configured for this MCP server — intelligence tools are unavailable until it is set.');
+  }
+
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') qs.set(key, String(value));
+  }
+  const query = qs.toString();
+  const url = `${API_BASE}/api/intelligence/${path}${query ? `?${query}` : ''}`;
+
+  const response = await fetch(url, {
+    headers: {
+      'x-api-key': INTELLIGENCE_API_KEY,
+      'User-Agent': 'OriginSelect-MCP/1.0',
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || `Intelligence API returned HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+export function getDailyPriorities(params) { return intelligenceGet('daily-priorities', params); }
+export function getPagePerformance(params) { return intelligenceGet('page-performance', params); }
+export function getQueryPerformance(params) { return intelligenceGet('query-performance', params); }
+export function getPageQueries(params) { return intelligenceGet('page-queries', params); }
+export function getQueryPages(params) { return intelligenceGet('query-pages', params); }
+export function getRankingChanges(params) { return intelligenceGet('ranking-changes', params); }
+export function getCtrOpportunities(params) { return intelligenceGet('ctr-opportunities', params); }
+export function getCannibalization(params) { return intelligenceGet('cannibalization', params); }
+export function getChannelPerformance(params) { return intelligenceGet('channel-performance', params); }
+export function getAffiliatePerformance(params) { return intelligenceGet('affiliate-performance', params); }
+export function getAiReferralPerformance(params) { return intelligenceGet('ai-referral-performance', params); }
+export function getChangeHistory(params) { return intelligenceGet('change-history', params); }
+export function getDataFreshness(params) { return intelligenceGet('data-freshness', params); }
 
 /**
  * Build a human-readable label from structured params.

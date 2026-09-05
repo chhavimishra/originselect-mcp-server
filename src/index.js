@@ -39,6 +39,30 @@ import {
   getCountriesTool, handleGetCountries
 } from './tools/staticData.js';
 
+// ─── First-Party Intelligence Layer Tools ──────────────────────────────────
+// Proprietary OriginSelect traffic/revenue evidence — see
+// originselect-backend/intelligence/ for the backend design (V1.1).
+
+import { getDailyPrioritiesTool, handleGetDailyPriorities } from './tools/intelligence/priorities.js';
+import {
+  getPagePerformanceTool, handleGetPagePerformance,
+  getPageQueriesTool, handleGetPageQueries,
+  getChannelPerformanceTool, handleGetChannelPerformance,
+  getChangeHistoryTool, handleGetChangeHistory,
+  getAiReferralPerformanceTool, handleGetAiReferralPerformance,
+  getRankingChangesTool, handleGetRankingChanges
+} from './tools/intelligence/pageInsights.js';
+import {
+  getQueryPerformanceTool, handleGetQueryPerformance,
+  getQueryPagesTool, handleGetQueryPages
+} from './tools/intelligence/queryInsights.js';
+import {
+  getCtrOpportunitiesTool, handleGetCtrOpportunities,
+  getCannibalizationTool, handleGetCannibalization
+} from './tools/intelligence/opportunities.js';
+import { getAffiliatePerformanceTool, handleGetAffiliatePerformance } from './tools/intelligence/affiliatePerformance.js';
+import { getDataFreshnessTool, handleGetDataFreshness } from './tools/intelligence/freshness.js';
+
 // ─── Server Setup ───────────────────────────────────────────────────────────
 
 function createServer() {
@@ -63,7 +87,20 @@ function createServer() {
       refineSearchTool,
       getValuesTool,
       getCategoriesTool,
-      getCountriesTool
+      getCountriesTool,
+      getDailyPrioritiesTool,
+      getPagePerformanceTool,
+      getQueryPerformanceTool,
+      getPageQueriesTool,
+      getQueryPagesTool,
+      getRankingChangesTool,
+      getCtrOpportunitiesTool,
+      getCannibalizationTool,
+      getChannelPerformanceTool,
+      getAffiliatePerformanceTool,
+      getAiReferralPerformanceTool,
+      getChangeHistoryTool,
+      getDataFreshnessTool
     ]
   }));
 
@@ -99,6 +136,58 @@ function createServer() {
         result = handleGetCountries();
         break;
 
+      case 'get_daily_priorities':
+        result = await handleGetDailyPriorities(args || {});
+        break;
+
+      case 'get_page_performance':
+        result = await handleGetPagePerformance(args || {});
+        break;
+
+      case 'get_query_performance':
+        result = await handleGetQueryPerformance(args || {});
+        break;
+
+      case 'get_page_queries':
+        result = await handleGetPageQueries(args || {});
+        break;
+
+      case 'get_query_pages':
+        result = await handleGetQueryPages(args || {});
+        break;
+
+      case 'get_ranking_changes':
+        result = await handleGetRankingChanges(args || {});
+        break;
+
+      case 'get_ctr_opportunities':
+        result = await handleGetCtrOpportunities(args || {});
+        break;
+
+      case 'get_cannibalization':
+        result = await handleGetCannibalization();
+        break;
+
+      case 'get_channel_performance':
+        result = await handleGetChannelPerformance(args || {});
+        break;
+
+      case 'get_affiliate_performance':
+        result = await handleGetAffiliatePerformance(args || {});
+        break;
+
+      case 'get_ai_referral_performance':
+        result = await handleGetAiReferralPerformance(args || {});
+        break;
+
+      case 'get_change_history':
+        result = await handleGetChangeHistory(args || {});
+        break;
+
+      case 'get_data_freshness':
+        result = await handleGetDataFreshness();
+        break;
+
       default:
         return {
           content: [{
@@ -132,11 +221,6 @@ export function createSandboxServer() {
   return createServer();
 }
 
-process.on('SIGINT', async () => {
-  await server.close();
-  process.exit(0);
-});
-
 // ─── Start ──────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -152,7 +236,13 @@ async function main() {
   console.error('[originselect-mcp] Server running on stdio');
 }
 
-main().catch((error) => {
-  console.error('[originselect-mcp] Fatal error:', error);
-  process.exit(1);
-});
+// Only auto-start when run directly (`node src/index.js`, `npx originselect-mcp`,
+// Smithery's stdio spawn) — not when imported as a module (e.g. by tests, or by
+// createSandboxServer() consumers building their own transport).
+const isMain = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
+if (isMain) {
+  main().catch((error) => {
+    console.error('[originselect-mcp] Fatal error:', error);
+    process.exit(1);
+  });
+}

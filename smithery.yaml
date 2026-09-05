@@ -8,12 +8,17 @@ startCommand:
         type: string
         default: "https://api.originselect.com"
         description: "OriginSelect API base URL"
+      INTELLIGENCE_API_KEY:
+        type: string
+        default: ""
+        description: "Required only for the get_* intelligence tools (proprietary traffic/revenue evidence). Product search tools work without it."
     required: []
   commandFunction: |-
     (config) => ({
       command: "node",
       args: ["src/index.js"],
       env: {
-        API_BASE_URL: config.API_BASE_URL ?? "https://api.originselect.com"
+        API_BASE_URL: config.API_BASE_URL ?? "https://api.originselect.com",
+        INTELLIGENCE_API_KEY: config.INTELLIGENCE_API_KEY ?? ""
       }
     })

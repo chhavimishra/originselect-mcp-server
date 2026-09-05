@@ -22,6 +22,13 @@
           "format": "string",
           "isSecret": false,
           "name": "API_BASE_URL"
+        },
+        {
+          "description": "Required only for the get_* intelligence tools (proprietary traffic/revenue evidence). Product search tools work without it.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true,
+          "name": "INTELLIGENCE_API_KEY"
         }
       ]
     }

@@ -1,3 +1,7 @@
 node_modules/
 .env
 .DS_Store
+
+# mcp-publisher CLI session credentials — never commit these
+.mcpregistry_github_token
+.mcpregistry_registry_token
