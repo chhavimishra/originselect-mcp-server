@@ -1,8 +1,8 @@
 {
   "name": "originselect-mcp-server",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "mcpName": "io.github.chhavimishra/originselect-mcp-server",
-  "description": "MCP server for OriginSelect Discovery API — search ethical, origin-verified products and brands via AI agents",
+  "description": "MCP server for OriginSelect Discovery API \u2014 search ethical, origin-verified products and brands via AI agents",
   "type": "module",
   "main": "src/index.js",
   "bin": {
@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js test/tools/*.test.js"
   },
   "keywords": [
     "mcp",
@@ -38,9 +38,13 @@
     "LICENSE"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0"
+    "@modelcontextprotocol/sdk": "1.30.0"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./intelligence": "./src/intelligenceServer.js"
   }
 }

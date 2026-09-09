@@ -225,3 +225,33 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 ## License
 
 MIT
+
+
+## Private ChatGPT transport (prepared, not published or deployed)
+
+The existing `src/index.js` stdio entry point and its 19-tool inventory remain
+unchanged. The private Codex connection can continue using its current launcher
+and server-side `INTELLIGENCE_API_KEY` setup.
+
+`originselect-mcp-server/intelligence` exports `createIntelligenceServer`, a
+separate factory reusing the 13 existing intelligence descriptors. It requires
+an authenticated read dispatcher; it contains no catalog/mutation dispatch and
+adds strict schemas, OAuth metadata and read-only annotations. Remote-only
+options expose a pinned page-only baseline and dated country/device diagnostics.
+These options do not alter the legacy stdio schemas.
+
+The existing OriginSelect backend mounts this factory at the proposed
+`https://mcp.originselect.com/mcp` endpoint using stateless Streamable HTTP.
+Cognito handles user sign-in/PKCE/refresh through the official MCP SDK OAuth
+proxy. Backend controllers execute the reads directly: no intelligence API key
+is given to ChatGPT, put into a URL, or forwarded in OAuth tokens.
+
+The backend installs a local `vendor/originselect-mcp-server-1.0.12.tgz` produced
+by its `scripts/vendor-private-mcp.mjs`; no npm publication is needed. After
+changing this factory or its descriptors, rebuild that artifact and update the
+backend lockfile. The vendored manifest records the archive checksum.
+
+Deployment, owner allowlisting, ChatGPT connection instructions and rollback
+are documented in the backend's `intelligence/mcp/README.md`. A local SDK test
+is not ChatGPT acceptance: the deployment remains unaccepted until an actual
+authenticated ChatGPT call matches the saved Aug 8–Sep 4, 2026 page-only evidence.
