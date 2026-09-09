@@ -7,6 +7,8 @@ Model Context Protocol server for [OriginSelect](https://originselect.com) — s
 
 Works with Claude Desktop, Cursor, Windsurf, and any MCP-compatible client.
 
+See the [OriginSelect developer page](https://www.originselect.com/global/developers) for API docs and other integration options.
+
 ## Quick Start
 
 ### Option 1: npx (recommended)

@@ -6,12 +6,13 @@
     "url": "https://github.com/chhavimishra/originselect-mcp-server",
     "source": "github"
   },
-  "version": "1.0.10",
+  "websiteUrl": "https://www.originselect.com/global/developers",
+  "version": "1.0.12",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "originselect-mcp-server",
-      "version": "1.0.10",
+      "version": "1.0.12",
       "transport": {
         "type": "stdio"
       },
