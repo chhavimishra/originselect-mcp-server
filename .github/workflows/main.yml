@@ -19,7 +19,9 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
-      - run: npm install -g npm@11
+      # Staged publishing needs npm 11.15.0 or newer; Node 22 ships npm 10.
+      - run: npm install -g npm@^11.15.0
       - run: npm ci
-      - run: npm publish
+      # The trusted publisher is stage-only: this uploads the version to
+      # npm's Staged Packages, where a maintainer approves it with 2FA.
+      - run: npm stage publish
