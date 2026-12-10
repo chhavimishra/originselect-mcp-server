@@ -7,12 +7,12 @@
     "source": "github"
   },
   "websiteUrl": "https://www.originselect.com/global/developers",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "originselect-mcp-server",
-      "version": "1.0.12",
+      "version": "1.0.13",
       "transport": {
         "type": "stdio"
       },
